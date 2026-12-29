@@ -1,8 +1,8 @@
 """8-puzzle exact solver: one table lookup per board.
 
 A board is a permutation of the nine digits 0..8.  Its Lehmer rank is built in
-two pieces: the first four digits index a precomputed table of partial ranks
-(P4), and the last five digits are counted directly.  That rank indexes a
+two pieces: the first five digits index a precomputed table of partial ranks
+(P5), and the last four digits are counted directly.  That rank indexes a
 362880-byte distance table (DIST) holding the breadth-first distance from the
 goal 123456780; 255 marks a board that cannot reach the goal, reported as -1.
 Both tables travel in tables.b64 (zlib, then base64).
@@ -17,8 +17,8 @@ sys.path.insert(0, HERE)
 
 with open(os.path.join(HERE, "tables.b64"), "rb") as _fh:
     _raw = zlib.decompress(a2b_base64(_fh.read()))
-P4 = memoryview(_raw)[:40000].cast("I")
-DIST = _raw[40000:]
+P5 = memoryview(_raw)[:400000].cast("I")
+DIST = _raw[400000:]
 
 
 def main():
@@ -28,16 +28,13 @@ def main():
     with open(os.path.join(indir, name), "rb") as fh:
         data = fh.read().split(b"\n")
     t = int(data[0])
-    p4 = P4
+    p5 = P5
     dist = DIST
     out = []
     ap = out.append
     for line in data[1:t + 1]:
         line = line.strip()
-        r = p4[int(line[:4])]
-        d4 = line[4] - 48
-        r += (d4 - ((line[0] < line[4]) + (line[1] < line[4])
-                    + (line[2] < line[4]) + (line[3] < line[4]))) * 24
+        r = p5[int(line[:5])]
         a, bb, c, e = line[5], line[6], line[7], line[8]
         r += 6 * ((bb < a) + (c < a) + (e < a)) + 2 * ((c < bb) + (e < bb)) + (e < c)
         d = dist[r]
